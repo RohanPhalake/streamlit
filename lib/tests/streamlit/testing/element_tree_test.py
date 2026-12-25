@@ -5056,3 +5056,22 @@ def test_card_header_extras_raises_when_slot_block_is_missing() -> None:
     assert isinstance(card, Card)
     with pytest.raises(TypeError, match="Card header_extras is missing"):
         _ = card.header_extras
+
+
+def test_selectbox_select_index_with_format_func() -> None:
+    """``select_index`` selects the raw option when ``format_func`` is set."""
+
+    def script() -> None:
+        import streamlit as st
+
+        st.selectbox(
+            "Year", [2021, 2022], format_func=lambda y: f"FY{y}", key="year"
+        )
+
+    at = AppTest.from_function(script).run()
+    at.selectbox(key="year").select_index(1)
+    assert at.selectbox(key="year").value == 2022
+    at.run()
+    assert not at.exception
+    assert at.selectbox(key="year").value == 2022
+    assert at.selectbox(key="year").index == 1
